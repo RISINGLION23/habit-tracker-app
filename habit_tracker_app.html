@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.08);
+    --border-hover: rgba(0,0,0,0.15);
+    --text-primary: #1a1a18;
+    --text-secondary: #6B6B66;
+    --text-muted: #9E9E98;
+    --amber-light: #FAEEDA;
+    --amber-mid: #EF9F27;
+    --amber-dark: #633806;
+    --green-light: #EAF3DE;
+    --green-mid: #639922;
+    --green-dark: #27500A;
+    --danger: #E24B4A;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --font-display: 'DM Serif Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141412;
+      --surface: #1E1E1C;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.15);
+      --text-primary: #F0EFE8;
+      --text-secondary: #A0A09A;
+      --text-muted: #6B6B66;
+      --amber-light: #412402;
+      --amber-dark: #FAC775;
+      --green-light: #173404;
+      --green-dark: #C0DD97;
+    }
+  }
+  body { background: var(--bg); font-family: var(--font-body); color: var(--text-primary); min-height: 100vh; }
+  
+  .app { max-width: 520px; margin: 0 auto; padding: 40px 20px 80px; }
+  
+  .header { margin-bottom: 40px; }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .app-title { font-family: var(--font-display); font-size: 32px; line-height: 1.1; color: var(--text-primary); }
+  .app-title em { font-style: italic; color: var(--amber-mid); }
+  .date-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); letter-spacing: 0.08em; margin-top: 8px; text-transform: uppercase; }
+
+  .summary-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 36px; }
+  .summary-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; }
+  .summary-card .val { font-family: var(--font-mono); font-size: 26px; font-weight: 500; color: var(--text-primary); line-height: 1; }
+  .summary-card .lbl { font-size: 11px; color: var(--text-muted); margin-top: 5px; letter-spacing: 0.04em; }
+  .summary-card.fire .val { color: var(--amber-mid); }
+
+  .section-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 14px; }
+
+  .habit-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 36px; }
+
+  .habit-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 0; overflow: hidden; transition: border-color 0.15s; }
+  .habit-card:hover { border-color: var(--border-hover); }
+
+  .habit-main { display: flex; align-items: center; gap: 14px; padding: 16px; cursor: pointer; }
+  .check-btn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border-hover); background: transparent; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; position: relative; }
+  .check-btn.done { background: var(--green-mid); border-color: var(--green-mid); }
+  .check-btn.done::after { content: ''; display: block; width: 10px; height: 6px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+  .habit-info { flex: 1; min-width: 0; }
+  .habit-name { font-size: 15px; font-weight: 400; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .habit-name.done { color: var(--text-muted); text-decoration: line-through; }
+  .habit-streak { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .habit-streak .fire { color: var(--amber-mid); margin-right: 3px; font-size: 11px; }
+  .habit-streak .streak-num { color: var(--amber-mid); font-weight: 500; }
+
+  .habit-actions { display: flex; gap: 4px; align-items: center; }
+  .expand-btn { width: 28px; height: 28px; border: none; background: transparent; cursor: pointer; color: var(--text-muted); font-size: 16px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); transition: background 0.1s, color 0.1s; }
+  .expand-btn:hover { background: var(--border); color: var(--text-primary); }
+  .delete-btn { width: 28px; height: 28px; border: none; background: transparent; cursor: pointer; color: var(--text-muted); font-size: 14px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); transition: background 0.1s, color 0.1s; }
+  .delete-btn:hover { background: rgba(226,75,74,0.1); color: var(--danger); }
+
+  .habit-detail { border-top: 0.5px solid var(--border); padding: 14px 16px 16px; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
+  .day-cell { aspect-ratio: 1; border-radius: 4px; border: 0.5px solid var(--border); background: transparent; font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+  .day-cell.done { background: var(--green-light); border-color: var(--green-mid); color: var(--green-dark); }
+  .day-cell.today { border-color: var(--amber-mid); font-weight: 500; }
+  .day-cell.future { opacity: 0.3; }
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .cal-nav { width: 24px; height: 24px; border: 0.5px solid var(--border); background: transparent; border-radius: var(--radius-sm); cursor: pointer; color: var(--text-secondary); font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .cal-nav:hover { border-color: var(--border-hover); }
+  .cal-month { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); }
+  .day-labels { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px; }
+  .day-lbl { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); text-align: center; }
+  .stat-row { display: flex; gap: 16px; }
+  .mini-stat { display: flex; flex-direction: column; }
+  .mini-stat .mv { font-family: var(--font-mono); font-size: 18px; font-weight: 500; color: var(--text-primary); }
+  .mini-stat .ml { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+  .add-section { }
+  .add-form { display: flex; gap: 10px; }
+  .add-input { flex: 1; height: 42px; border: 0.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text-primary); font-family: var(--font-body); font-size: 14px; padding: 0 14px; outline: none; transition: border-color 0.15s; }
+  .add-input::placeholder { color: var(--text-muted); }
+  .add-input:focus { border-color: var(--amber-mid); }
+  .add-btn { height: 42px; padding: 0 20px; border: 0.5px solid var(--amber-mid); border-radius: var(--radius-md); background: var(--amber-mid); color: #fff; font-family: var(--font-body); font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; white-space: nowrap; }
+  .add-btn:hover { opacity: 0.85; }
+  .add-btn:active { opacity: 0.7; }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; }
+  .empty-state .big { font-family: var(--font-display); font-size: 18px; color: var(--text-secondary); margin-bottom: 8px; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text-primary); color: var(--bg); font-family: var(--font-mono); font-size: 12px; padding: 10px 18px; border-radius: 20px; opacity: 0; transition: all 0.25s; pointer-events: none; z-index: 100; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 400px) {
+    .app { padding: 28px 14px 60px; }
+    .app-title { font-size: 26px; }
+    .summary-card .val { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'habitTracker_v1';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : { habits: [] };
+  } catch(e) { return { habits: [] }; }
+}
+
+function saveData(data) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function dateStr(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function calcCurrentStreak(dones) {
+  if (!dones || dones.length === 0) return 0;
+  const sorted = [...dones].sort().reverse();
+  const today = todayStr();
+  const yesterday = dateStr(new Date(Date.now() - 86400000));
+  let streak = 0;
+  let check = sorted[0] === today ? today : (sorted[0] === yesterday ? yesterday : null);
+  if (!check) return 0;
+  const checkDate = new Date(check);
+  for (let i = 0; i < 365; i++) {
+    const s = dateStr(new Date(checkDate.getTime() - i * 86400000));
+    if (dones.includes(s)) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function calcLongestStreak(dones) {
+  if (!dones || dones.length === 0) return 0;
+  const sorted = [...dones].sort();
+  let max = 1, cur = 1;
+  for (let i = 1; i < sorted.length; i++) {
+    const prev = new Date(sorted[i-1]);
+    const curr = new Date(sorted[i]);
+    const diff = (curr - prev) / 86400000;
+    if (diff === 1) { cur++; max = Math.max(max, cur); }
+    else if (diff > 1) cur = 1;
+  }
+  return sorted.length > 0 ? max : 0;
+}
+
+function calcRate(dones, days) {
+  if (!dones || dones.length === 0) return 0;
+  const today = new Date();
+  let count = 0;
+  for (let i = 0; i < days; i++) {
+    const s = dateStr(new Date(today.getTime() - i * 86400000));
+    if (dones.includes(s)) count++;
+  }
+  return Math.round((count / days) * 100);
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+let state = { ...loadData(), expandedId: null, calendarOffset: {}, newName: '' };
+
+function setState(patch) {
+  state = { ...state, ...patch };
+  render();
+  saveData({ habits: state.habits });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function addHabit(name) {
+  if (!name.trim()) return;
+  const habit = { id: Date.now(), name: name.trim(), dones: [], createdAt: todayStr() };
+  setState({ habits: [...state.habits, habit], newName: '' });
+  showToast('Habit added');
+}
+
+function toggleDone(id) {
+  const today = todayStr();
+  const habits = state.habits.map(h => {
+    if (h.id !== id) return h;
+    const dones = h.dones.includes(today) ? h.dones.filter(d => d !== today) : [...h.dones, today];
+    return { ...h, dones };
+  });
+  setState({ habits });
+  const h = habits.find(x => x.id === id);
+  const isDone = h.dones.includes(today);
+  showToast(isDone ? 'Marked complete!' : 'Unmarked');
+}
+
+function deleteHabit(id) {
+  setState({ habits: state.habits.filter(h => h.id !== id), expandedId: state.expandedId === id ? null : state.expandedId });
+  showToast('Habit removed');
+}
+
+function toggleExpand(id) {
+  setState({ expandedId: state.expandedId === id ? null : id });
+}
+
+function getDaysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function renderCalendar(habit, offset) {
+  const today = new Date();
+  const target = new Date(today.getFullYear(), today.getMonth() + (offset || 0), 1);
+  const year = target.getFullYear();
+  const month = target.getMonth();
+  const daysInMonth = getDaysInMonth(year, month);
+  const firstDay = new Date(year, month, 1).getDay();
+  const todayS = todayStr();
+
+  let cells = '';
+  for (let i = 0; i < firstDay; i++) cells += `<div class="day-cell future"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isFuture = ds > todayS;
+    const isDone = habit.dones.includes(ds);
+    const isToday = ds === todayS;
+    let cls = 'day-cell';
+    if (isFuture) cls += ' future';
+    else if (isDone) cls += ' done';
+    if (isToday) cls += ' today';
+    cells += `<div class="${cls}">${d}</div>`;
+  }
+  const monthName = target.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const off = offset || 0;
+  const canNext = off < 0;
+  return `
+    <div class="cal-header">
+      <button class="cal-nav" onclick="changeCalMonth(${habit.id}, ${off - 1})">&#8249;</button>
+      <span class="cal-month">${monthName}</span>
+      <button class="cal-nav" onclick="changeCalMonth(${habit.id}, ${off + 1})" ${!canNext ? 'disabled style="opacity:0.3"' : ''}>&#8250;</button>
+    </div>
+    <div class="day-labels">${['S','M','T','W','T','F','S'].map(l=>`<div class="day-lbl">${l}</div>`).join('')}</div>
+    <div class="calendar-grid">${cells}</div>
+  `;
+}
+
+function changeCalMonth(id, offset) {
+  const calendarOffset = { ...state.calendarOffset, [id]: offset };
+  state = { ...state, calendarOffset };
+  render();
+}
+window.changeCalMonth = changeCalMonth;
+
+function render() {
+  const today = todayStr();
+  const habits = state.habits;
+  const totalActive = habits.filter(h => h.dones.includes(today)).length;
+  const allStreaks = habits.map(h => calcCurrentStreak(h.dones));
+  const bestStreak = allStreaks.length ? Math.max(...allStreaks) : 0;
+  const totalDays = habits.length ? habits.reduce((acc, h) => acc + h.dones.length, 0) : 0;
+
+  const summaryHTML = `
+    <div class="summary-row">
+      <div class="summary-card">
+        <div class="val">${totalActive}/${habits.length}</div>
+        <div class="lbl">done today</div>
+      </div>
+      <div class="summary-card fire">
+        <div class="val">${bestStreak}</div>
+        <div class="lbl">best streak</div>
+      </div>
+      <div class="summary-card">
+        <div class="val">${totalDays}</div>
+        <div class="lbl">total done</div>
+      </div>
+    </div>
+  `;
+
+  const habitItems = habits.length === 0 ? `
+    <div class="empty-state">
+      <div class="big">Nothing here yet</div>
+      Add your first habit below to start tracking streaks.
+    </div>
+  ` : habits.map(h => {
+    const isDone = h.dones.includes(today);
+    const cur = calcCurrentStreak(h.dones);
+    const lng = calcLongestStreak(h.dones);
+    const rate = calcRate(h.dones, 30);
+    const isExpanded = state.expandedId === h.id;
+    const off = state.calendarOffset[h.id] || 0;
+
+    const detailHTML = isExpanded ? `
+      <div class="habit-detail">
+        ${renderCalendar(h, off)}
+        <div class="stat-row">
+          <div class="mini-stat">
+            <div class="mv">${cur}</div>
+            <div class="ml">current streak</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mv">${lng}</div>
+            <div class="ml">longest ever</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mv">${rate}%</div>
+            <div class="ml">last 30 days</div>
+          </div>
+        </div>
+      </div>
+    ` : '';
+
+    return `
+      <div class="habit-card">
+        <div class="habit-main">
+          <button class="check-btn ${isDone ? 'done' : ''}" onclick="toggleDone(${h.id})"></button>
+          <div class="habit-info" onclick="toggleExpand(${h.id})" style="cursor:pointer">
+            <div class="habit-name ${isDone ? 'done' : ''}">${h.name}</div>
+            <div class="habit-streak">
+              <span class="fire">&#9733;</span>
+              <span class="streak-num">${cur}</span> day streak &nbsp;&middot;&nbsp; ${h.dones.length} total
+            </div>
+          </div>
+          <div class="habit-actions">
+            <button class="expand-btn" onclick="toggleExpand(${h.id})">${isExpanded ? '&#8964;' : '&#8965;'}</button>
+            <button class="delete-btn" onclick="deleteHabit(${h.id})">&#10005;</button>
+          </div>
+        </div>
+        ${detailHTML}
+      </div>
+    `;
+  }).join('');
+
+  const addHTML = `
+    <div class="add-section">
+      <div class="section-label">Add habit</div>
+      <div class="add-form">
+        <input class="add-input" type="text" id="habitInput" placeholder="e.g. Meditate, Read 20 pages..." value="${state.newName.replace(/"/g,'&quot;')}" maxlength="60" />
+        <button class="add-btn" onclick="handleAdd()">Add</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('app').innerHTML = `
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <h1 class="app-title">Daily <em>Streaks</em></h1>
+        </div>
+      </div>
+      <div class="date-label">${formatDate(new Date())}</div>
+    </div>
+    ${summaryHTML}
+    <div class="section-label">Today's habits</div>
+    <div class="habit-list">${habitItems}</div>
+    ${addHTML}
+  `;
+
+  const input = document.getElementById('habitInput');
+  if (input) {
+    input.addEventListener('input', e => { state = { ...state, newName: e.target.value }; });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') handleAdd(); });
+  }
+}
+
+window.toggleDone = toggleDone;
+window.deleteHabit = deleteHabit;
+window.toggleExpand = toggleExpand;
+
+window.handleAdd = function() {
+  const input = document.getElementById('habitInput');
+  if (input) addHabit(input.value);
+};
+
+render();
+</script>
+</body>
+</html>
